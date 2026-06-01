@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&D - Creador de Personajes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>Creador de Personajes</h1>
+    <p class="subtitulo">Dungeons &amp; Dragons Original</p>
+  </header>
+
+  <main>
+    <!-- Formulario -->
+    <section class="panel" id="panel-crear">
+      <h2>Nuevo Personaje</h2>
+
+      <form id="form-personaje">
+        <div class="fila-2">
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" required placeholder="Nombre del personaje" />
+          </div>
+          <div class="campo">
+            <label for="alineamiento">Alineamiento</label>
+            <select id="alineamiento" required>
+              <option value="">-- Elegir --</option>
+              <option value="Legal">Legal</option>
+              <option value="Neutral">Neutral</option>
+              <option value="Caotico">Caótico</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fila-2">
+          <div class="campo">
+            <label for="raza">Raza</label>
+            <select id="raza" required>
+              <option value="">-- Elegir --</option>
+              <option value="Humano">Humano</option>
+              <option value="Elfo">Elfo</option>
+              <option value="Enano">Enano</option>
+              <option value="Mediano">Mediano</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="clase">Clase</label>
+            <select id="clase" required>
+              <option value="">-- Elegir --</option>
+              <option value="Guerrero">Guerrero</option>
+              <option value="Mago">Mago</option>
+              <option value="Clerigo">Clérigo</option>
+              <option value="Ladron">Ladrón</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="atributos-header">
+          <h3>Atributos</h3>
+          <button type="button" id="btn-dados" class="btn-secundario">Tirar Dados (3d6)</button>
+        </div>
+
+        <div class="atributos-grid">
+          <div class="atributo">
+            <label for="fuerza">Fuerza</label>
+            <input type="number" id="fuerza" min="3" max="18" required />
+          </div>
+          <div class="atributo">
+            <label for="destreza">Destreza</label>
+            <input type="number" id="destreza" min="3" max="18" required />
+          </div>
+          <div class="atributo">
+            <label for="constitucion">Constitución</label>
+            <input type="number" id="constitucion" min="3" max="18" required />
+          </div>
+          <div class="atributo">
+            <label for="inteligencia">Inteligencia</label>
+            <input type="number" id="inteligencia" min="3" max="18" required />
+          </div>
+          <div class="atributo">
+            <label for="sabiduria">Sabiduría</label>
+            <input type="number" id="sabiduria" min="3" max="18" required />
+          </div>
+          <div class="atributo">
+            <label for="carisma">Carisma</label>
+            <input type="number" id="carisma" min="3" max="18" required />
+          </div>
+        </div>
+
+        <div id="mensaje-error" class="error hidden"></div>
+
+        <button type="submit" class="btn-primario">Crear Personaje</button>
+      </form>
+    </section>
+
+    <!-- Lista de personajes -->
+    <section class="panel" id="panel-lista">
+      <h2>Personajes Guardados</h2>
+      <div id="lista-personajes">
+        <p class="vacio">No hay personajes creados todavía.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API = "/api";
+
+    const MODIFICADORES = {
+      3: -3, 4: -2, 5: -2, 6: -1, 7: -1,
+      8: 0,  9: 0, 10: 0, 11: 0, 12: 0,
+      13: 1, 14: 1, 15: 1, 16: 2, 17: 2, 18: 3,
+    };
+
+    function modStr(val) {
+      const m = MODIFICADORES[val] ?? 0;
+      return m >= 0 ? `+${m}` : `${m}`;
+    }
+
+    async function cargarPersonajes() {
+      const res = await fetch(`${API}/personajes`);
+      const lista = await res.json();
+      const contenedor = document.getElementById("lista-personajes");
+
+      if (lista.length === 0) {
+        contenedor.innerHTML = '<p class="vacio">No hay personajes creados todavía.</p>';
+        return;
+      }
+
+      contenedor.innerHTML = lista.map(p => `
+        <div class="tarjeta" id="personaje-${p.id}">
+          <div class="tarjeta-header">
+            <div>
+              <h3>${p.nombre}</h3>
+              <span class="badge">${p.raza}</span>
+              <span class="badge clase-${p.clase.toLowerCase()}">${p.clase}</span>
+              <span class="badge alin">${p.alineamiento}</span>
+            </div>
+            <div class="hp-badge">
+              <span class="hp-label">PV</span>
+              <span class="hp-valor">${p.puntos_vida}</span>
+            </div>
+          </div>
+          <div class="atributos-tabla">
+            <div class="atr"><span>FUE</span><strong>${p.fuerza}</strong><em>${modStr(p.fuerza)}</em></div>
+            <div class="atr"><span>DES</span><strong>${p.destreza}</strong><em>${modStr(p.destreza)}</em></div>
+            <div class="atr"><span>CON</span><strong>${p.constitucion}</strong><em>${modStr(p.constitucion)}</em></div>
+            <div class="atr"><span>INT</span><strong>${p.inteligencia}</strong><em>${modStr(p.inteligencia)}</em></div>
+            <div class="atr"><span>SAB</span><strong>${p.sabiduria}</strong><em>${modStr(p.sabiduria)}</em></div>
+            <div class="atr"><span>CAR</span><strong>${p.carisma}</strong><em>${modStr(p.carisma)}</em></div>
+          </div>
+          <button class="btn-eliminar" onclick="eliminarPersonaje(${p.id})">Eliminar</button>
+        </div>
+      `).join("");
+    }
+
+    async function eliminarPersonaje(id) {
+      if (!confirm("¿Eliminar este personaje?")) return;
+      await fetch(`${API}/personajes/${id}`, { method: "DELETE" });
+      cargarPersonajes();
+    }
+
+    document.getElementById("btn-dados").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-dados");
+      btn.disabled = true;
+      btn.textContent = "Tirando...";
+      try {
+        const res = await fetch(`${API}/tirar-dados`);
+        const dados = await res.json();
+        document.getElementById("fuerza").value       = dados.fuerza;
+        document.getElementById("destreza").value     = dados.destreza;
+        document.getElementById("constitucion").value = dados.constitucion;
+        document.getElementById("inteligencia").value = dados.inteligencia;
+        document.getElementById("sabiduria").value    = dados.sabiduria;
+        document.getElementById("carisma").value      = dados.carisma;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tirar Dados (3d6)";
+      }
+    });
+
+    document.getElementById("form-personaje").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const error = document.getElementById("mensaje-error");
+      error.classList.add("hidden");
+
+      const body = {
+        nombre:       document.getElementById("nombre").value,
+        raza:         document.getElementById("raza").value,
+        clase:        document.getElementById("clase").value,
+        alineamiento: document.getElementById("alineamiento").value,
+        fuerza:       parseInt(document.getElementById("fuerza").value),
+        destreza:     parseInt(document.getElementById("destreza").value),
+        constitucion: parseInt(document.getElementById("constitucion").value),
+        inteligencia: parseInt(document.getElementById("inteligencia").value),
+        sabiduria:    parseInt(document.getElementById("sabiduria").value),
+        carisma:      parseInt(document.getElementById("carisma").value),
+      };
+
+      const res = await fetch(`${API}/personajes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        e.target.reset();
+        cargarPersonajes();
+      } else {
+        const data = await res.json();
+        error.textContent = data.detail || "Error al crear el personaje.";
+        error.classList.remove("hidden");
+      }
+    });
+
+    cargarPersonajes();
+  </script>
+</body>
+</html>
