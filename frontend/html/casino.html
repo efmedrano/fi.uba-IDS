@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casino — GameZone</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/casino.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">🎲 GameZone</div>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="casino.html" class="active">Casino</a>
+      <a href="rpg.html">RPG</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <h1>🎰 Casino Virtual</h1>
+      <p>Elegí tu juego</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="roulette">Ruleta</button>
+      <button class="tab-btn" data-tab="blackjack">Blackjack</button>
+      <button class="tab-btn" data-tab="slots">Tragamonedas</button>
+    </div>
+
+    <div id="roulette" class="tab-content active">
+      <div class="roulette-layout">
+        <div class="wheel-area">
+          <div class="wheel-wrapper">
+            <canvas id="rouletteCanvas" width="360" height="360"></canvas>
+            <div class="wheel-center"></div>
+          </div>
+          <div class="result-display" id="rouletteResult">—</div>
+          <button class="spin-btn" id="spinBtn">🎡 GIRAR</button>
+        </div>
+        <div class="betting-area">
+          <div class="chips-row">
+            <span class="label">Fichas:</span>
+            <button class="chip" data-value="5"   style="--c:#3a7bd5">$5</button>
+            <button class="chip" data-value="10"  style="--c:#e63946">$10</button>
+            <button class="chip" data-value="25"  style="--c:#2dc653">$25</button>
+            <button class="chip" data-value="100" style="--c:#f0c040;color:#000">$100</button>
+          </div>
+          <div class="balance-row">
+            <span>Saldo: <strong id="balance">$1000</strong></span>
+            <span>Apuesta: <strong id="totalBet">$0</strong></span>
+            <button id="clearBet" class="small-btn">Limpiar</button>
+          </div>
+          <div class="paño" id="paño"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="blackjack" class="tab-content">
+      <div class="placeholder-game">
+        <div class="placeholder-icon">🃏</div>
+        <h2>Blackjack</h2>
+        <p>Próximamente — módulo en desarrollo.</p>
+      </div>
+    </div>
+
+    <div id="slots" class="tab-content">
+      <div class="placeholder-game">
+        <div class="placeholder-icon">🍒</div>
+        <h2>Tragamonedas</h2>
+        <p>Próximamente — módulo en desarrollo.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>TP IDS — FIUBA 2025 · Solo para uso educativo</p>
+  </footer>
+
+  <script src="js/casino.js"></script>
+</body>
+</html>

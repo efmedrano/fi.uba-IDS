@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPG — GameZone</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/rpg.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">🎲 GameZone</div>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="casino.html">Casino</a>
+      <a href="rpg.html" class="active">RPG</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <h1>⚔️ RPG — Rol & Estrategia</h1>
+      <p>Crea tu personaje, explorá el mapa y simulá combates</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="hexmap">Mapa Hexagonal</button>
+      <button class="tab-btn" data-tab="character">Personaje</button>
+      <button class="tab-btn" data-tab="combat">Combate</button>
+    </div>
+
+    <div id="hexmap" class="tab-content active">
+      <div class="map-toolbar">
+        <span class="map-info" id="hexInfo">Clic en un hexágono para seleccionarlo</span>
+        <div class="map-controls">
+          <button id="zoomIn"    class="icon-btn">+</button>
+          <button id="zoomOut"  class="icon-btn">−</button>
+          <button id="resetView" class="icon-btn">⌂</button>
+        </div>
+        <div class="terrain-legend">
+          <span class="legend-item grass">Pradera</span>
+          <span class="legend-item forest">Bosque</span>
+          <span class="legend-item mountain">Montaña</span>
+          <span class="legend-item water">Agua</span>
+          <span class="legend-item desert">Desierto</span>
+          <span class="legend-item snow">Nieve</span>
+        </div>
+      </div>
+      <div class="map-container"><canvas id="hexCanvas"></canvas></div>
+    </div>
+
+    <div id="character" class="tab-content">
+      <div class="char-sheet">
+        <h2>Creación de Personaje</h2>
+        <div class="char-grid">
+          <div class="char-field"><label>Nombre</label><input type="text" id="charName" placeholder="Ej: Aragorn" /></div>
+          <div class="char-field"><label>Raza</label>
+            <select id="charRace">
+              <option>Humano</option><option>Elfo</option><option>Enano</option>
+              <option>Halfling</option><option>Orco</option><option>Draconiano</option>
+            </select>
+          </div>
+          <div class="char-field"><label>Clase</label>
+            <select id="charClass">
+              <option>Guerrero</option><option>Mago</option><option>Pícaro</option>
+              <option>Clérigo</option><option>Ranger</option><option>Bardo</option>
+            </select>
+          </div>
+          <div class="char-field"><label>Nivel</label><input type="number" id="charLevel" value="1" min="1" max="20" /></div>
+        </div>
+        <h3>Atributos <button id="rollAll" class="small-btn">🎲 Tirar todos</button></h3>
+        <div class="attrs-grid" id="attrsGrid"></div>
+        <h3>Resumen</h3>
+        <div class="char-summary" id="charSummary">—</div>
+        <button id="saveChar" class="spin-btn" style="align-self:flex-start;margin-top:1rem">Guardar Personaje</button>
+      </div>
+    </div>
+
+    <div id="combat" class="tab-content">
+      <div class="combat-area">
+        <h2>Simulación de Combate</h2>
+        <div class="combatants">
+          <div class="combatant">
+            <h3>Personaje 1</h3>
+            <div class="hp-bar-wrap"><div class="hp-bar" id="hp1" style="width:100%"></div></div>
+            <div class="hp-text" id="hp1Text">HP: 30 / 30</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="combatant">
+            <h3>Monstruo</h3>
+            <div class="hp-bar-wrap"><div class="hp-bar enemy" id="hp2" style="width:100%"></div></div>
+            <div class="hp-text" id="hp2Text">HP: 25 / 25</div>
+          </div>
+        </div>
+        <div class="combat-log" id="combatLog"><p class="log-msg">El combate aún no comenzó.</p></div>
+        <div class="combat-btns">
+          <button id="nextRound" class="spin-btn">⚔️ Siguiente Ronda</button>
+          <button id="resetCombat" class="small-btn">↺ Reiniciar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer><p>TP IDS — FIUBA 2025 · Solo para uso educativo</p></footer>
+  <script src="js/rpg.js"></script>
+</body>
+</html>

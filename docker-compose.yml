@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-net
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=database
+      - DB_PORT=5432
+      - DB_USER=idsuser
+      - DB_PASSWORD=idspassword
+      - DB_NAME=idsdb
+    depends_on:
+      - database
+    networks:
+      - app-net
+
+  database:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=idsuser
+      - POSTGRES_PASSWORD=idspassword
+      - POSTGRES_DB=idsdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-net
+
+networks:
+  app-net:
+    driver: bridge
+
+volumes:
+  pgdata:
