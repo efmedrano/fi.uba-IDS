@@ -48,7 +48,7 @@ El override monta el HTML en vivo (hot reload). En producción/VPS no existe ese
 ## Repositorio
 
 - Repo principal: `git@github.com:efmedrano/TP-IDS.git`
-- Branch de trabajo: `claude/laughing-rubin-h1v9k0`
+- Branch de trabajo: `GameZone`
 
 ## Módulos pendientes
 
