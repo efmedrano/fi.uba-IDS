@@ -1,0 +1,4 @@
+services:
+  frontend:
+    volumes:
+      - ./frontend/html:/usr/share/nginx/html
