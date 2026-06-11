@@ -93,3 +93,72 @@
 .placeholder-game { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 4rem 2rem; color: var(--text-dim); }
 .placeholder-icon { font-size: 5rem; }
 .placeholder-game h2 { font-size: 1.6rem; color: var(--text); }
+
+/* ===== BLACKJACK ===== */
+.bj-layout { display:flex; flex-direction:column; gap:1.5rem; align-items:center; padding:1rem 0; }
+.bj-table-top { width:100%; max-width:720px; display:flex; flex-direction:column; gap:1.2rem; }
+.bj-section { display:flex; flex-direction:column; gap:.5rem; }
+.bj-label { font-size:.78rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-dim); }
+.bj-score { color:var(--gold); font-weight:700; margin-left:.4rem; }
+.bj-hand { display:flex; gap:.5rem; flex-wrap:wrap; min-height:96px; }
+
+.bj-card {
+  width:64px; height:90px; border-radius:7px;
+  background:#f8f6f0; color:#1a1a1a;
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:4px 5px;
+  box-shadow:0 3px 12px rgba(0,0,0,.7), inset 0 0 0 1px rgba(0,0,0,.08);
+  flex-shrink:0;
+  animation:bjDeal .22s ease-out;
+}
+@keyframes bjDeal {
+  from { transform:translateY(-16px) scale(.8); opacity:0; }
+  to   { transform:none; opacity:1; }
+}
+.bj-card.bj-red { color:#c0392b; }
+.bj-card.bj-facedown {
+  background:repeating-linear-gradient(135deg,#1a237e 0,#1a237e 8px,#283593 8px,#283593 16px);
+  border:2px solid #ffd700;
+}
+.bj-corner { display:flex; flex-direction:column; align-items:flex-start; line-height:1.1; }
+.bj-corner b { font-size:.75rem; font-weight:900; }
+.bj-corner small { font-size:.6rem; }
+.bj-br { transform:rotate(180deg); align-self:flex-end; }
+.bj-center-suit { font-size:1.5rem; text-align:center; line-height:1; }
+
+.bj-hand-wrap { display:flex; flex-direction:column; gap:.4rem; padding:.6rem; border:2px solid transparent; border-radius:var(--radius); }
+.bj-hand-wrap.bj-active { border-color:var(--gold); background:rgba(240,192,64,.06); }
+.bj-hand-bet { font-size:.78rem; color:var(--text-dim); }
+
+.bj-message { min-height:2.2rem; font-size:1.2rem; font-weight:700; text-align:center; display:flex; align-items:center; justify-content:center; }
+.bj-message.bj-win  { color:var(--gold); text-shadow:0 0 12px rgba(240,192,64,.5); }
+.bj-message.bj-lose { color:var(--red); }
+.bj-message.bj-push { color:var(--text-dim); }
+.bj-message.bj-warn { color:#f5a623; }
+
+.bj-controls { width:100%; max-width:720px; display:flex; flex-direction:column; gap:1rem; }
+.bj-btns { display:flex; gap:.6rem; flex-wrap:wrap; }
+
+.bj-btn {
+  padding:.65rem 1.3rem; border-radius:999px;
+  border:2px solid rgba(255,255,255,.15);
+  background:var(--surface2); color:var(--text);
+  font-weight:700; font-size:.88rem; cursor:pointer;
+  transition:all .15s;
+}
+.bj-btn:hover:not(:disabled) { border-color:var(--gold); color:var(--gold); }
+.bj-btn:active:not(:disabled) { transform:scale(.96); }
+.bj-btn:disabled { opacity:.3; cursor:not-allowed; }
+.bj-deal-btn { background:linear-gradient(135deg,#f0c040,#c88800); color:#000; border-color:transparent; }
+.bj-deal-btn:hover:not(:disabled) { box-shadow:0 4px 16px rgba(240,192,64,.4); }
+
+.bj-chip {
+  width:52px; height:52px; border-radius:50%;
+  border:3px solid var(--c,#555);
+  background:color-mix(in srgb,var(--c,#555) 25%,var(--surface));
+  color:var(--text); font-weight:700; font-size:.8rem; cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.bj-chip:hover  { transform:scale(1.12); }
+.bj-chip.active { transform:scale(1.15); box-shadow:0 0 12px var(--c,#fff); }

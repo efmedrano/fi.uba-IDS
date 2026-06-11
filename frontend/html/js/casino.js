@@ -4,6 +4,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(btn.dataset.tab).classList.add('active');
+    updateBalanceDisplay();
   });
 });
 
@@ -83,6 +84,8 @@ const totalBetEl = document.getElementById('totalBet');
 function updateBalanceDisplay() {
   balanceEl.textContent  = `$${balance}`;
   totalBetEl.textContent = `$${Object.values(bets).reduce((s,v)=>s+v,0)}`;
+  const bjBal = document.getElementById('bjBalance');
+  if (bjBal) bjBal.textContent = `$${balance}`;
 }
 
 const LAYOUT_NUMBERS = [
@@ -224,3 +227,241 @@ spinBtn.addEventListener('click', () => {
   }
   requestAnimationFrame(animate);
 });
+
+// ======= BLACKJACK =======
+
+const BJ_SUITS = ['♠','♥','♦','♣'];
+const BJ_RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+function bjNewDeck() {
+  const deck = [];
+  for (const s of BJ_SUITS) for (const r of BJ_RANKS) deck.push({suit:s,rank:r});
+  for (let i=deck.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  return deck;
+}
+
+function bjCardVal(rank) {
+  if (rank==='A') return 11;
+  if (rank==='J'||rank==='Q'||rank==='K') return 10;
+  return parseInt(rank);
+}
+
+function bjScore(hand) {
+  let s=0,aces=0;
+  for (const c of hand) { s+=bjCardVal(c.rank); if(c.rank==='A')aces++; }
+  while (s>21&&aces-->0) s-=10;
+  return s;
+}
+
+function bjIsBJ(hand) { return hand.length===2&&bjScore(hand)===21; }
+
+function bjMakeCardEl(card,faceDown=false) {
+  const el=document.createElement('div');
+  el.className='bj-card'+(faceDown?' bj-facedown':'');
+  if (!faceDown) {
+    if(card.suit==='♥'||card.suit==='♦') el.classList.add('bj-red');
+    el.innerHTML=
+      `<div class="bj-corner"><b>${card.rank}</b><small>${card.suit}</small></div>`+
+      `<div class="bj-center-suit">${card.suit}</div>`+
+      `<div class="bj-corner bj-br"><b>${card.rank}</b><small>${card.suit}</small></div>`;
+  }
+  return el;
+}
+
+let bjDeck=[],bjDealerHand=[],bjHands=[],bjHandBets=[],bjActiveHand=0;
+let bjState='idle',bjPending=0;
+
+const bjBalEl   = document.getElementById('bjBalance');
+const bjBetEl   = document.getElementById('bjCurrentBet');
+const bjMsgEl   = document.getElementById('bjMessage');
+const bjDlrEl   = document.getElementById('bjDealerHand');
+const bjDlrScEl = document.getElementById('bjDealerScore');
+const bjPlyrEl  = document.getElementById('bjPlayerSection');
+
+function bjSyncBal() {
+  bjBalEl.textContent  = `$${balance}`;
+  balanceEl.textContent= `$${balance}`;
+}
+function bjUpdateBet() { bjBetEl.textContent=`$${bjPending}`; }
+
+function bjMsg(txt,type='') {
+  bjMsgEl.textContent=txt;
+  bjMsgEl.className='bj-message'+(type?' '+type:'');
+}
+
+function bjRenderDealer(hole=true) {
+  bjDlrEl.innerHTML='';
+  if(!bjDealerHand.length){bjDlrScEl.textContent='';return;}
+  bjDealerHand.forEach((c,i)=>bjDlrEl.appendChild(bjMakeCardEl(c,hole&&i===1)));
+  bjDlrScEl.textContent=hole?`${bjCardVal(bjDealerHand[0].rank)}+?`:bjScore(bjDealerHand);
+}
+
+function bjRenderHands() {
+  bjPlyrEl.innerHTML='';
+  bjHands.forEach((hand,idx)=>{
+    const wrap=document.createElement('div');
+    wrap.className='bj-hand-wrap'+(bjState==='playing'&&idx===bjActiveHand?' bj-active':'');
+    if(bjHandBets[idx]) {
+      const b=document.createElement('div');
+      b.className='bj-hand-bet';
+      b.textContent=`Apuesta: $${bjHandBets[idx]}`;
+      wrap.appendChild(b);
+    }
+    const lbl=document.createElement('div');
+    lbl.className='bj-label';
+    const sc=bjState!=='idle'?bjScore(hand):'';
+    lbl.innerHTML=(bjHands.length>1?`Mano ${idx+1} `:'Jugador ')+
+      (sc!==''?`<span class="bj-score">${sc}${sc>21?' 💥':''}</span>`:'');
+    const hdiv=document.createElement('div');
+    hdiv.className='bj-hand';
+    hand.forEach(c=>hdiv.appendChild(bjMakeCardEl(c)));
+    wrap.appendChild(lbl);
+    wrap.appendChild(hdiv);
+    bjPlyrEl.appendChild(wrap);
+  });
+}
+
+function bjSetBtns() {
+  const inPlay=bjState==='playing';
+  const hand=inPlay?bjHands[bjActiveHand]:[];
+  const canDbl=inPlay&&hand.length===2&&balance>=bjHandBets[bjActiveHand];
+  const canSpl=inPlay&&hand.length===2&&bjHands.length===1&&
+    hand[0].rank===hand[1].rank&&balance>=bjHandBets[bjActiveHand];
+  document.getElementById('bjDeal').disabled  =bjState!=='idle';
+  document.getElementById('bjHit').disabled   =!inPlay;
+  document.getElementById('bjStand').disabled =!inPlay;
+  document.getElementById('bjDouble').disabled=!canDbl;
+  document.getElementById('bjSplit').disabled =!canSpl;
+}
+
+document.querySelectorAll('.bj-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    if(bjState!=='idle') return;
+    const v=parseInt(chip.dataset.value);
+    if(balance<v) return;
+    balance-=v; bjPending+=v;
+    bjSyncBal(); bjUpdateBet();
+  });
+});
+
+document.getElementById('bjClearBet').addEventListener('click',()=>{
+  if(bjState!=='idle') return;
+  balance+=bjPending; bjPending=0;
+  bjSyncBal(); bjUpdateBet();
+});
+
+function bjDoDeal() {
+  if(bjState!=='idle') return;
+  if(bjPending<=0){bjMsg('¡Apostá primero!','bj-warn');return;}
+  bjDeck=bjNewDeck();
+  bjDealerHand=[bjDeck.pop(),bjDeck.pop()];
+  bjHands=[[bjDeck.pop(),bjDeck.pop()]];
+  bjHandBets=[bjPending];
+  bjPending=0; bjActiveHand=0; bjState='playing';
+  bjUpdateBet(); bjMsg('');
+  bjRenderDealer(true); bjRenderHands();
+  if(bjIsBJ(bjHands[0])||bjScore(bjHands[0])===21) {
+    bjDealerTurn();
+  } else {
+    bjSetBtns();
+  }
+}
+
+function bjDoHit() {
+  if(bjState!=='playing') return;
+  bjHands[bjActiveHand].push(bjDeck.pop());
+  bjRenderHands();
+  if(bjScore(bjHands[bjActiveHand])>=21) bjNextHand();
+}
+
+function bjDoStand() {
+  if(bjState!=='playing') return;
+  bjNextHand();
+}
+
+function bjDoDouble() {
+  if(bjState!=='playing') return;
+  const hand=bjHands[bjActiveHand];
+  if(hand.length!==2||balance<bjHandBets[bjActiveHand]) return;
+  balance-=bjHandBets[bjActiveHand];
+  bjHandBets[bjActiveHand]*=2;
+  hand.push(bjDeck.pop());
+  bjSyncBal(); bjRenderHands();
+  bjNextHand();
+}
+
+function bjDoSplit() {
+  if(bjState!=='playing') return;
+  const hand=bjHands[bjActiveHand];
+  if(hand.length!==2||bjHands.length!==1||hand[0].rank!==hand[1].rank||balance<bjHandBets[0]) return;
+  balance-=bjHandBets[0];
+  bjSyncBal();
+  const bet=bjHandBets[0], isAces=hand[0].rank==='A';
+  bjHands=[[hand[0],bjDeck.pop()],[hand[1],bjDeck.pop()]];
+  bjHandBets=[bet,bet];
+  bjActiveHand=0;
+  bjRenderHands(); bjSetBtns();
+  if(isAces) bjDealerTurn();
+}
+
+function bjNextHand() {
+  bjActiveHand++;
+  if(bjActiveHand>=bjHands.length){bjDealerTurn();return;}
+  bjRenderHands(); bjSetBtns();
+  if(bjScore(bjHands[bjActiveHand])===21) bjNextHand();
+}
+
+function bjDealerTurn() {
+  bjState='dealer'; bjSetBtns();
+  bjRenderDealer(false);
+  if(bjHands.every(h=>bjScore(h)>21)){setTimeout(bjEndRound,600);return;}
+  function step() {
+    if(bjScore(bjDealerHand)<17) {
+      bjDealerHand.push(bjDeck.pop());
+      bjRenderDealer(false);
+      setTimeout(step,600);
+    } else { bjEndRound(); }
+  }
+  setTimeout(step,600);
+}
+
+function bjEndRound() {
+  bjState='done';
+  bjRenderDealer(false); bjRenderHands();
+  const ds=bjScore(bjDealerHand), dBJ=bjIsBJ(bjDealerHand);
+  let totalWin=0, msgs=[];
+  bjHands.forEach((hand,idx)=>{
+    const ps=bjScore(hand), single=bjHands.length===1;
+    const pBJ=single&&bjIsBJ(hand), bet=bjHandBets[idx];
+    let win=0, msg='';
+    if      (ps>21)        { msg=single?'¡Te pasaste! 💥':`Mano ${idx+1}: bust`; }
+    else if (pBJ&&dBJ)     { win=bet; msg='Empate — ambos BJ'; }
+    else if (pBJ)          { win=bet+Math.floor(bet*1.5); msg='🎉 ¡BLACKJACK! (3:2)'; }
+    else if (dBJ)          { msg=single?'Crupier tiene BJ':`Mano ${idx+1}: crupier BJ`; }
+    else if (ds>21)        { win=bet*2; msg=single?'🏆 ¡Crupier se pasó!':`Mano ${idx+1}: ¡ganaste!`; }
+    else if (ps>ds)        { win=bet*2; msg=single?'🏆 ¡Ganaste!':`Mano ${idx+1}: ¡ganaste!`; }
+    else if (ps===ds)      { win=bet;   msg=single?'Empate':`Mano ${idx+1}: empate`; }
+    else                   { msg=single?'Perdiste.':`Mano ${idx+1}: perdiste`; }
+    totalWin+=win; msgs.push(msg);
+  });
+  balance+=totalWin;
+  bjSyncBal();
+  const total=bjHandBets.reduce((a,b)=>a+b,0);
+  const type=totalWin>total?'bj-win':totalWin===0?'bj-lose':'bj-push';
+  bjMsg(msgs.join(' · '),type);
+  setTimeout(()=>{
+    bjState='idle'; bjDealerHand=[]; bjHands=[]; bjHandBets=[];
+    bjRenderHands(); bjRenderDealer(false); bjSetBtns();
+  },2800);
+}
+
+document.getElementById('bjDeal').addEventListener('click',bjDoDeal);
+document.getElementById('bjHit').addEventListener('click',bjDoHit);
+document.getElementById('bjStand').addEventListener('click',bjDoStand);
+document.getElementById('bjDouble').addEventListener('click',bjDoDouble);
+document.getElementById('bjSplit').addEventListener('click',bjDoSplit);
+
+bjSyncBal(); bjSetBtns();

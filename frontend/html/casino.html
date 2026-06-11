@@ -58,10 +58,36 @@
     </div>
 
     <div id="blackjack" class="tab-content">
-      <div class="placeholder-game">
-        <div class="placeholder-icon">🃏</div>
-        <h2>Blackjack</h2>
-        <p>Próximamente — módulo en desarrollo.</p>
+      <div class="bj-layout">
+        <div class="bj-table-top">
+          <div class="bj-section">
+            <div class="bj-label">Crupier <span id="bjDealerScore" class="bj-score"></span></div>
+            <div class="bj-hand" id="bjDealerHand"></div>
+          </div>
+          <div class="bj-message" id="bjMessage"></div>
+          <div id="bjPlayerSection"></div>
+        </div>
+        <div class="bj-controls">
+          <div class="chips-row">
+            <span class="label">Fichas:</span>
+            <button class="bj-chip" data-value="5"   style="--c:#3a7bd5">$5</button>
+            <button class="bj-chip" data-value="10"  style="--c:#e63946">$10</button>
+            <button class="bj-chip" data-value="25"  style="--c:#2dc653">$25</button>
+            <button class="bj-chip" data-value="100" style="--c:#f0c040;color:#000">$100</button>
+          </div>
+          <div class="balance-row">
+            <span>Saldo: <strong id="bjBalance">$1000</strong></span>
+            <span>Apuesta: <strong id="bjCurrentBet">$0</strong></span>
+            <button id="bjClearBet" class="small-btn">Limpiar</button>
+          </div>
+          <div class="bj-btns">
+            <button id="bjDeal"   class="bj-btn bj-deal-btn">🃏 Repartir</button>
+            <button id="bjHit"    class="bj-btn" disabled>Pedir</button>
+            <button id="bjStand"  class="bj-btn" disabled>Plantarse</button>
+            <button id="bjDouble" class="bj-btn" disabled>Doblar</button>
+            <button id="bjSplit"  class="bj-btn" disabled>Dividir</button>
+          </div>
+        </div>
       </div>
     </div>
 
